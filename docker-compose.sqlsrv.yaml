@@ -10,7 +10,6 @@ services:
     volumes:
       - sqlsystem:/var/opt/mssql/
       - .:/mnt/ddev_config:ro
-      - ddev-global-cache:/mnt/ddev-global-cache
     restart: "no"
     # On a new volume, SQL Server accepts connections before it accepts the SA password.
     # Older images have sqlcmd in mssql-tools, newer ones in mssql-tools18.
