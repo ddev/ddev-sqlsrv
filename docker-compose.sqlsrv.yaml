@@ -9,9 +9,16 @@ services:
     user: root
     volumes:
       - sqlsystem:/var/opt/mssql/
-      - .:/mnt/ddev_config
+      - .:/mnt/ddev_config:ro
       - ddev-global-cache:/mnt/ddev-global-cache
     restart: "no"
+    # On a new volume, SQL Server accepts connections before it accepts the SA password.
+    # Older images have sqlcmd in mssql-tools, newer ones in mssql-tools18.
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools*/bin/sqlcmd -C -b -l 2 -S localhost -d master -Q 'SELECT 1'"]
+      interval: 1s
+      timeout: 5s
+      retries: 120
     labels:
       com.ddev.site-name: ${DDEV_SITENAME}
       com.ddev.approot: ${DDEV_APPROOT}

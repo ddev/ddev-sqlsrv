@@ -79,6 +79,10 @@ install_from_directory() {
   assert_success
   run ddev restart -y
   assert_success
+  # `ddev restart` has to wait until SQL Server accepts the SA password
+  run docker inspect --format '{{.State.Health.Status}}' "ddev-${PROJNAME}-sqlsrv"
+  assert_success
+  assert_output "healthy"
   health_checks
 }
 

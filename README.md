@@ -84,13 +84,25 @@ ddev restart
 
 Commit the `.ddev/.env.sqlsrv` and `docker-compose.sqlsrv_extra.yaml` files to version control.
 
-To change the password:
+To change the password, change it in SQL Server first. SQL Server uses `MSSQL_SA_PASSWORD` only when it creates a new database volume, so skip the first command if you haven't started the project with this add-on yet:
 
 ```bash
-ddev dotenv set .ddev/.env.sqlsrv --mssql-sa-password='myNewPassword'
+ddev sqlcmd -Q "ALTER LOGIN SA WITH PASSWORD = 'myNewPassword1'"
+ddev dotenv set .ddev/.env.sqlsrv --mssql-sa-password='myNewPassword1'
 ddev add-on get ddev/ddev-sqlsrv
 ddev restart
 ```
+
+The password has to meet the [password policy](https://docs.microsoft.com/en-us/sql/relational-databases/security/password-policy).
+
+If `MSSQL_SA_PASSWORD` doesn't match the password in SQL Server, `ddev start` waits for the `sqlsrv` container until it times out. Set the old password again, or delete the volume and all its data to start with the new one:
+
+```bash
+ddev stop
+docker volume rm ddev-<project>_sqlsystem
+ddev start
+```
+
 Make sure to commit the `.ddev/.env.sqlsrv` file to version control.
 
 All customization options (use with caution):
