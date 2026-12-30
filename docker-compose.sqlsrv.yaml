@@ -9,9 +9,22 @@ services:
     user: root
     volumes:
       - sqlsystem:/var/opt/mssql/
-      - .:/mnt/ddev_config
-      - ddev-global-cache:/mnt/ddev-global-cache
+      - .:/mnt/ddev_config:ro
     restart: "no"
+    # On a new volume, SQL Server accepts connections before it accepts the SA password.
+    # Older images have sqlcmd in mssql-tools, newer ones in mssql-tools18.
+    # Check every second until healthy, then about once a minute, as DDEV's own services do.
+    # /dev/shm is empty after every container start, so a restart doesn't begin with the sleep.
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - |
+          [ ! -s /dev/shm/healthy ] || sleep 59
+          : > /dev/shm/healthy
+          /opt/mssql-tools*/bin/sqlcmd -C -b -l 2 -S localhost -d master -Q 'SELECT 1' && echo healthy > /dev/shm/healthy
+      interval: 1s
+      timeout: 70s
+      retries: 120
     labels:
       com.ddev.site-name: ${DDEV_SITENAME}
       com.ddev.approot: ${DDEV_APPROOT}
