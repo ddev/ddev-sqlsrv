@@ -98,8 +98,7 @@ The password has to meet the [password policy](https://docs.microsoft.com/en-us/
 If `MSSQL_SA_PASSWORD` doesn't match the password in SQL Server, `ddev start` waits for the `sqlsrv` container until it times out. Set the old password again, or delete the volume and all its data to start with the new one:
 
 ```bash
-ddev stop
-docker volume rm ddev-<project>_sqlsystem
+ddev utility delete-volume sqlsystem
 ddev start
 ```
 
